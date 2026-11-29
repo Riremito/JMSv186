@@ -3,6 +3,7 @@ package odin.server;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import tacos.wz.EtcWz.CashItemInfo;
 import tacos.wz.WzXML;
 
 public class CashItemFactory {
@@ -35,7 +36,7 @@ public class CashItemFactory {
 
     public int getItemSN(int itemid) {
         for (Entry<Integer, CashItemInfo> ci : itemStats.entrySet()) {
-            if (ci.getValue().getId() == itemid) {
+            if (ci.getValue().getItemId() == itemid) {
                 return ci.getValue().getSN();
             }
         }

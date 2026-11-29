@@ -32,9 +32,9 @@ import tacos.packet.ClientPacket;
 import tacos.packet.ops.OpsCashItem;
 import tacos.packet.response.ResCCashShop;
 import odin.server.CashItemFactory;
-import odin.server.CashItemInfo;
 import odin.server.MapleInventoryManipulator;
 import tacos.packet.ClientPacketHeader;
+import tacos.wz.EtcWz.CashItemInfo;
 import tacos.wz.WzDataStorage;
 
 /**
@@ -225,7 +225,7 @@ public class ReqCCashShop {
         }
 
         Item item = chr.getCashInventory().toItem(cashitem);
-        if (item == null || item.getUniqueId() <= 0 || item.getItemId() != cashitem.getId() || item.getQuantity() != cashitem.getCount()) {
+        if (item == null || item.getUniqueId() <= 0 || item.getItemId() != cashitem.getItemId() || item.getQuantity() != cashitem.getCount()) {
             DebugLogger.ErrorLog("BuyCashItem : ERR");
             chr.SendPacket(ResCCashShop.CashItemResultFailed(OpsCashItem.CashItemRes_Buy_Failed, OpsCashItemFailReason.CashItemFailReason_UnknownError));
             return true;
@@ -242,7 +242,7 @@ public class ReqCCashShop {
     private static boolean BuyNormalItem(TacosCharacter chr, int item_SN) {
         CashItemInfo cashitem = CashItemFactory.getInstance().getItem(item_SN);
 
-        if (cashitem == null || !WzDataStorage.ITEM.check(cashitem.getId())) {
+        if (cashitem == null || !WzDataStorage.ITEM.check(cashitem.getItemId())) {
             DebugLogger.ErrorLog("BuyNormalItem : Invalid Item");
             chr.SendPacket(ResCCashShop.CashItemResultFailed(OpsCashItem.CashItemRes_BuyNormal_Failed, OpsCashItemFailReason.CashItemFailReason_NoStock, item_SN));
             return true;
@@ -253,12 +253,12 @@ public class ReqCCashShop {
             return true;
         }
 
-        MapleInventoryType type = GameConstants.getInventoryType(cashitem.getId());
+        MapleInventoryType type = GameConstants.getInventoryType(cashitem.getItemId());
         Item item;
         if (type == MapleInventoryType.EQUIP) {
-            item = MapleItemInformationProvider.getInstance().getDefaultEquipById(cashitem.getId());
+            item = MapleItemInformationProvider.getInstance().getDefaultEquipById(cashitem.getItemId());
         } else {
-            item = new Item(cashitem.getId(), (byte) 0, (short) cashitem.getCount());
+            item = new Item(cashitem.getItemId(), (byte) 0, (short) cashitem.getCount());
         }
         // the inventory is updated by InventoryOperation.
         if (MapleInventoryManipulator.addbyItem(chr, item, false) < 0) {
@@ -286,7 +286,7 @@ public class ReqCCashShop {
         }
 
         Item item = chr.getCashInventory().toItem(cashitem);
-        if (item == null || item.getUniqueId() <= 0 || item.getItemId() != cashitem.getId() || item.getQuantity() != cashitem.getCount()) {
+        if (item == null || item.getUniqueId() <= 0 || item.getItemId() != cashitem.getItemId() || item.getQuantity() != cashitem.getCount()) {
             DebugLogger.ErrorLog("BuyFreeItem : ERR");
             chr.SendPacket(ResCCashShop.CashItemResultFailed(OpsCashItem.CashItemRes_Buy_Failed, OpsCashItemFailReason.CashItemFailReason_UnknownError));
             return true;
@@ -437,7 +437,7 @@ public class ReqCCashShop {
                 CashItemInfo cashitem = CashItemFactory.getInstance().getItem(test_item_SN);
                 Item item = chr.getCashInventory().toItem(cashitem);
 
-                if (item != null && item.getUniqueId() > 0 && item.getItemId() == cashitem.getId() && item.getQuantity() == cashitem.getCount() && WzDataStorage.ITEM.check(item.getItemId())) {
+                if (item != null && item.getUniqueId() > 0 && item.getItemId() == cashitem.getItemId() && item.getQuantity() == cashitem.getCount() && WzDataStorage.ITEM.check(item.getItemId())) {
                     chr.getCashInventory().addToInventory(item);
                     items_cash.add(item); // リストへ追加
                 } else {
@@ -487,7 +487,7 @@ public class ReqCCashShop {
         CashItemInfo cashitem = CashItemFactory.getInstance().getItem(test_item_SN);
         Item item = chr.getCashInventory().toItem(cashitem);
 
-        if (item != null && item.getUniqueId() > 0 && item.getItemId() == cashitem.getId() && item.getQuantity() == cashitem.getCount() && WzDataStorage.ITEM.check(item.getItemId())) {
+        if (item != null && item.getUniqueId() > 0 && item.getItemId() == cashitem.getItemId() && item.getQuantity() == cashitem.getCount() && WzDataStorage.ITEM.check(item.getItemId())) {
             chr.getCashInventory().removeFromInventory(box_item);
             chr.getCashInventory().addToInventory(item);
             chr.SendPacket(ResCCashShop.CashShopCashItemGachaponResult(box_item, item, chr));

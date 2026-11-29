@@ -25,7 +25,6 @@ import java.util.List;
 import tacos.config.ContentCustom;
 import tacos.debug.DebugLogger;
 import tacos.packet.ops.OpsCommodity;
-import odin.server.CashItemInfo;
 import odin.server.ItemMakerFactory.GemCreateEntry;
 import odin.server.ItemMakerFactory.ItemMakerCreateEntry;
 import java.util.Map;
@@ -241,17 +240,31 @@ public class EtcWz extends WzXML {
         return getData("Commodity.img");
     }
 
-    private CashItemInfo parseCommodityField(MapleData field) {
-        int SN = field.getInt("SN");
-        int ItemId = field.getInt("ItemId");
+    @Getter
+    public class CashItemInfo {
 
-        return new CashItemInfo(ItemId,
-                field.getInt("Count", 1),
-                field.getInt("Price"),
-                SN,
-                field.getInt("Period"),
-                field.getInt("Gender", 2),
-                field.getInt("OnSale") > 0);
+        private int count;
+        private int gender;
+        private int itemId;
+        private int onSale;
+        private int period;
+        private int price;
+        private int priority;
+        private int SN;
+    }
+
+    private CashItemInfo parseCommodityField(MapleData field) {
+        CashItemInfo ret = new CashItemInfo();
+
+        ret.count = field.getInt("Count", 1);
+        ret.gender = field.getInt("Gender", 2);
+        ret.itemId = field.getInt("ItemId");
+        ret.onSale = field.getInt("OnSale");
+        ret.period = field.getInt("Period");
+        ret.price = field.getInt("Price");
+        ret.priority = field.getInt("Priority");
+        ret.SN = field.getInt("SN");
+        return ret;
     }
 
     public CashItemInfo findCommodityBySN(int item_SN) {

@@ -32,6 +32,7 @@ import odin.client.inventory.MapleRing;
 import odin.client.inventory.MapleInventoryType;
 import java.util.AbstractMap.SimpleImmutableEntry;
 import tacos.server.TacosWorld;
+import tacos.wz.EtcWz.CashItemInfo;
 
 public class CashShop {
 
@@ -92,7 +93,7 @@ public class CashShop {
     }
 
     public Item toItem(CashItemInfo cItem) {
-        return toItem(cItem, MapleInventoryManipulator.getUniqueId(cItem.getId(), null), "");
+        return toItem(cItem, MapleInventoryManipulator.getUniqueId(cItem.getItemId(), null), "");
     }
 
     public Item toItem(CashItemInfo cItem, int uniqueid, String gift) {
@@ -100,16 +101,16 @@ public class CashShop {
             uniqueid = TacosWorld.getNextItemUniqueId();
         }
         long period = cItem.getPeriod();
-        if (period <= 0 || GameConstants.isPet(cItem.getId())) {
+        if (period <= 0 || GameConstants.isPet(cItem.getItemId())) {
             period = 45;
         }
         Item ret = null;
-        if (GameConstants.getInventoryType(cItem.getId()) == MapleInventoryType.EQUIP) {
-            Equip eq = MapleItemInformationProvider.getInstance().getDefaultEquipById(cItem.getId());
+        if (GameConstants.getInventoryType(cItem.getItemId()) == MapleInventoryType.EQUIP) {
+            Equip eq = MapleItemInformationProvider.getInstance().getDefaultEquipById(cItem.getItemId());
             eq.setUniqueId(uniqueid);
             eq.setExpiration(System.currentTimeMillis() + period * 24 * 60 * 60 * 1000);
             eq.setGiftFrom(gift);
-            if (GameConstants.isEffectRing(cItem.getId()) && uniqueid > 0) {
+            if (GameConstants.isEffectRing(cItem.getItemId()) && uniqueid > 0) {
                 MapleRing ring = MapleRing.loadFromDb(uniqueid);
                 if (ring != null) {
                     eq.setRing(ring);
@@ -117,11 +118,11 @@ public class CashShop {
             }
             ret = eq;
         } else {
-            Item item = new Item(cItem.getId(), (byte) 0, (short) cItem.getCount(), (byte) 0, uniqueid);
+            Item item = new Item(cItem.getItemId(), (byte) 0, (short) cItem.getCount(), (byte) 0, uniqueid);
             item.setExpiration(System.currentTimeMillis() + period * 24 * 60 * 60 * 1000);
             item.setGiftFrom(gift);
-            if (GameConstants.isPet(cItem.getId())) {
-                TacosPet pet = TacosPet.createPet(cItem.getId(), uniqueid);
+            if (GameConstants.isPet(cItem.getItemId())) {
+                TacosPet pet = TacosPet.createPet(cItem.getItemId(), uniqueid);
                 if (pet != null) {
                     item.setPet(pet);
                 }
