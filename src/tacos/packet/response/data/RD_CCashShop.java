@@ -21,8 +21,8 @@ package tacos.packet.response.data;
 import odin.client.inventory.Item;
 import tacos.shared.TacosSharedDate;
 import tacos.packet.ServerPacket;
-import odin.server.CashItemFactory;
 import tacos.client.TacosCharacter;
+import tacos.wz.WzXML;
 
 /**
  *
@@ -41,7 +41,7 @@ public class RD_CCashShop {
         data.Encode2(item.getQuantity());
         data.EncodeBuffer(item.getOwner(), 13);
         data.Encode8(TacosSharedDate.getMagicalExpirationDate());
-        data.Encode8(CashItemFactory.getInstance().getItemSN(item.getItemId()));
+        data.Encode8(WzXML.ETC.getCommoditySN(item.getItemId()));
         return data.getBytes();
     }
 }

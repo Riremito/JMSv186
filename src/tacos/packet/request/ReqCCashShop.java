@@ -31,11 +31,11 @@ import java.util.ArrayList;
 import tacos.packet.ClientPacket;
 import tacos.packet.ops.OpsCashItem;
 import tacos.packet.response.ResCCashShop;
-import odin.server.CashItemFactory;
 import odin.server.MapleInventoryManipulator;
 import tacos.packet.ClientPacketHeader;
 import tacos.wz.EtcWz.CashItemInfo;
 import tacos.wz.WzDataStorage;
+import tacos.wz.WzXML;
 
 /**
  *
@@ -211,7 +211,7 @@ public class ReqCCashShop {
 
     // the client waits for a result of every request, a failed result has to be sent.
     private static boolean BuyCashItem(TacosCharacter chr, byte use_maple_point, int item_SN) {
-        CashItemInfo cashitem = CashItemFactory.getInstance().getItem(item_SN);
+        CashItemInfo cashitem = WzXML.ETC.findCommodityBySN(item_SN);
 
         if (cashitem == null) {
             DebugLogger.ErrorLog("BuyCashItem : Invalid Item");
@@ -240,7 +240,7 @@ public class ReqCCashShop {
 
     // CCashShop::OnBuyNormal, a normal item is bought with meso and goes to the inventory.
     private static boolean BuyNormalItem(TacosCharacter chr, int item_SN) {
-        CashItemInfo cashitem = CashItemFactory.getInstance().getItem(item_SN);
+        CashItemInfo cashitem = WzXML.ETC.findCommodityBySN(item_SN);
 
         if (cashitem == null || !WzDataStorage.ITEM.check(cashitem.getItemId())) {
             DebugLogger.ErrorLog("BuyNormalItem : Invalid Item");
@@ -271,7 +271,7 @@ public class ReqCCashShop {
     }
 
     private static boolean BuyFreeItem(TacosCharacter chr, int item_SN) {
-        CashItemInfo cashitem = CashItemFactory.getInstance().getItem(item_SN);
+        CashItemInfo cashitem = WzXML.ETC.findCommodityBySN(item_SN);
 
         if (cashitem == null) {
             DebugLogger.ErrorLog("BuyFreeItem : Invalid Item");
@@ -433,8 +433,8 @@ public class ReqCCashShop {
             ArrayList<Item> items_normal = new ArrayList<>();
             // test
             {
-                int test_item_SN = CashItemFactory.getInstance().getItemSN(1002239); // test
-                CashItemInfo cashitem = CashItemFactory.getInstance().getItem(test_item_SN);
+                int test_item_SN = WzXML.ETC.getCommoditySN(1002239); // test
+                CashItemInfo cashitem = WzXML.ETC.findCommodityBySN(test_item_SN);
                 Item item = chr.getCashInventory().toItem(cashitem);
 
                 if (item != null && item.getUniqueId() > 0 && item.getItemId() == cashitem.getItemId() && item.getQuantity() == cashitem.getCount() && WzDataStorage.ITEM.check(item.getItemId())) {
@@ -483,8 +483,8 @@ public class ReqCCashShop {
             return true;
         }
 
-        int test_item_SN = CashItemFactory.getInstance().getItemSN(1002239); // test
-        CashItemInfo cashitem = CashItemFactory.getInstance().getItem(test_item_SN);
+        int test_item_SN = WzXML.ETC.getCommoditySN(1002239); // test
+        CashItemInfo cashitem = WzXML.ETC.findCommodityBySN(test_item_SN);
         Item item = chr.getCashInventory().toItem(cashitem);
 
         if (item != null && item.getUniqueId() > 0 && item.getItemId() == cashitem.getItemId() && item.getQuantity() == cashitem.getCount() && WzDataStorage.ITEM.check(item.getItemId())) {

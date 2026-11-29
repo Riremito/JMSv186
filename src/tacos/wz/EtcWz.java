@@ -253,38 +253,52 @@ public class EtcWz extends WzXML {
         private int SN;
     }
 
-    private CashItemInfo parseCommodityField(MapleData field) {
-        CashItemInfo ret = new CashItemInfo();
+    private HashMap<Integer, CashItemInfo> itemStats = null;
 
-        ret.count = field.getInt("Count", 1);
-        ret.gender = field.getInt("Gender", 2);
-        ret.itemId = field.getInt("ItemId");
-        ret.onSale = field.getInt("OnSale");
-        ret.period = field.getInt("Period");
-        ret.price = field.getInt("Price");
-        ret.priority = field.getInt("Priority");
-        ret.SN = field.getInt("SN");
-        return ret;
-    }
-
-    public CashItemInfo findCommodityBySN(int item_SN) {
-        for (MapleData field : getCommodity().getChildren()) {
-            int SN = field.getInt("SN");
-            if (SN <= 0 || item_SN != SN) {
-                continue;
+    private HashMap<Integer, CashItemInfo> getCommodityList() {
+        if (this.itemStats == null) {
+            this.itemStats = new HashMap<>();
+            // load
+            MapleData commodity_img = getCommodity();
+            if (commodity_img != null) {
+                for (MapleData cash_item_data : commodity_img.getChildren()) {
+                    CashItemInfo ret = new CashItemInfo();
+                    ret.count = cash_item_data.getInt("Count", 1);
+                    ret.gender = cash_item_data.getInt("Gender", 2);
+                    ret.itemId = cash_item_data.getInt("ItemId");
+                    ret.onSale = cash_item_data.getInt("OnSale");
+                    ret.period = cash_item_data.getInt("Period");
+                    ret.price = cash_item_data.getInt("Price");
+                    ret.priority = cash_item_data.getInt("Priority");
+                    ret.SN = cash_item_data.getInt("SN");
+                    if (ret.SN <= 0) {
+                        DebugLogger.ErrorLog("getCommodityList : invalid SN, " + ret.SN);
+                        continue;
+                    }
+                    this.itemStats.put(ret.SN, ret);
+                }
             }
-            return parseCommodityField(field);
         }
-        return null;
+        return this.itemStats;
     }
 
-    public CashItemInfo findCommodityByItemId(int itemid) {
-        for (MapleData field : getCommodity().getChildren()) {
-            int ItemId = field.getInt("ItemId");
-            if (ItemId != itemid) {
-                continue;
+    public CashItemInfo findCommodityBySN(int SN) {
+        return getCommodityList().get(SN);
+    }
+
+    public int getCommoditySN(int item_id) {
+        CashItemInfo cash_item_info = findCommodityByItemId(item_id);
+        if (cash_item_info != null) {
+            return cash_item_info.SN;
+        }
+        return 0;
+    }
+
+    public CashItemInfo findCommodityByItemId(int item_id) {
+        for (CashItemInfo cash_item_info : getCommodityList().values()) {
+            if (cash_item_info.getItemId() == item_id) {
+                return cash_item_info;
             }
-            return parseCommodityField(field);
         }
         return null;
     }
