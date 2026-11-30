@@ -66,7 +66,6 @@ import odin.client.MapleQuestStatus;
 import odin.handling.world.MapleParty;
 import odin.server.CashShop;
 import odin.server.MapleInventoryManipulator;
-import odin.server.RandomRewards;
 import odin.server.Randomizer;
 import odin.server.maps.Event_PyramidSubway;
 import odin.server.quest.MapleQuest;
@@ -145,6 +144,8 @@ import odin.server.MapleCarnivalParty;
 import odin.server.maps.SavedLocationType;
 import tacos.network.MockIOSession;
 import tacos.database.query.DQ_Notes;
+import tacos.minigame.FishingGame;
+import tacos.minigame.FishingGame.FishingReward;
 import tacos.script.npc.NpcShopMan;
 import tacos.packet.response.ResCMiniRoomBaseDlg;
 import tacos.packet.response.builder.PB_UserEffect;
@@ -1372,20 +1373,23 @@ public class TacosCharacter extends TacosPlayer {
         // 高級餌を消費
         if (bait_level < 2 && haveItem(2300001, 1, false, true)) {
             bait_level = 2;
-            MapleInventoryManipulator.removeById(client.getPlayer(), MapleInventoryType.USE, 2300001, 1, false, false);
+            MapleInventoryManipulator.removeById(this, MapleInventoryType.USE, 2300001, 1, false, false);
         }
         // 餌を消費
         if (bait_level < 2 && haveItem(2300000, 1, false, true)) {
             bait_level = 1;
-            MapleInventoryManipulator.removeById(client.getPlayer(), MapleInventoryType.USE, 2300000, 1, false, false);
+            MapleInventoryManipulator.removeById(this, MapleInventoryType.USE, 2300000, 1, false, false);
         }
         // 釣り終了
         if (bait_level <= 0) {
             return false;
         }
-        int randval = RandomRewards.getInstance().getFishingReward();
-
-        switch (randval) {
+        FishingReward reward = FishingGame.getReward();
+        if (reward == null) {
+            return false;
+        }
+        int reward_item_id = reward.getItem_id();
+        switch (reward_item_id) {
             case 0 -> // Meso
             {
                 int caught_meso = Randomizer.rand(bait_level * 10000, bait_level * 100000);
@@ -1403,13 +1407,14 @@ public class TacosCharacter extends TacosPlayer {
                 SendPacket(ResCWvsContext.Fishing_BoardUpdate((byte) 2, caught_exp));
             }
             default -> {
-                if (!WzDataStorage.ITEM.check(randval)) {
-                    DebugMsg("Fishing : invalid reward, " + randval);
+                if (!WzDataStorage.ITEM.check(reward_item_id)) {
+                    DebugMsg("Fishing : invalid reward, " + reward);
                     return false;
                 }
-                MapleInventoryManipulator.addById(client.getPlayer(), randval, (short) 1);
-                SendPacket(ResCWvsContext.Fishing_BoardUpdate((byte) 0, randval));
+                MapleInventoryManipulator.addById(this, reward_item_id, (short) 1);
+                SendPacket(ResCWvsContext.Fishing_BoardUpdate((byte) 0, reward_item_id));
             }
+
         }
 
         this.map.splitSendPacket(this, ResCUser.Fishing_Caught(this));

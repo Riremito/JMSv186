@@ -28,43 +28,6 @@ import tacos.config.Region;
 public class GameConstants {
 
     public static final int[] Equipments_Bonus = {1122017};
-    public static final int[] fishingReward = {
-        0, 90, // Meso
-        1, 70, // EXP
-        2022179, 1, // Onyx Apple
-        //1302021, 5, // Pico Pico Hammer
-        //1072238, 1, // Voilet Snowshoe
-        //1072239, 1, // Yellow Snowshoe
-        2049100, 1, // Chaos Scroll
-        2049301, 1, // Equip Enhancer Scroll
-        2049401, 1, // Potential Scroll
-        //1302000, 3, // Sword
-        //1442011, 1, // Surfboard
-        4000517, 8, // Golden Fish
-        4000518, 25, // Golden Fish Egg
-        4031627, 2, // White Bait (3cm)
-        4031628, 1, // Sailfish (120cm)
-        4031630, 1, // Carp (30cm)
-        4031631, 1, // Salmon(150cm)
-        4031632, 1, // Shovel
-        4031633, 2, // Whitebait (3.6cm)
-        4031634, 1, // Whitebait (5cm)
-        4031635, 1, // Whitebait (6.5cm)
-        4031636, 1, // Whitebait (10cm)
-        4031637, 2, // Carp (53cm)
-        4031638, 2, // Carp (60cm)
-        4031639, 1, // Carp (100cm)
-        4031640, 1, // Carp (113cm)
-        4031641, 2, // Sailfish (128cm)
-        4031642, 2, // Sailfish (131cm)
-        4031643, 1, // Sailfish (140cm)
-        4031644, 1, // Sailfish (148cm)
-        4031645, 2, // Salmon (166cm)
-        4031646, 2, // Salmon (183cm)
-        4031647, 1, // Salmon (227cm)
-        4031648, 1, // Salmon (288cm)
-        4031629, 1 // Pot
-    };
 
     public static boolean isKOC(int job) {
         return job >= 1000 && job < 2000;
