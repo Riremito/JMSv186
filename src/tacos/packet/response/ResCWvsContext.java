@@ -1969,6 +1969,7 @@ public class ResCWvsContext {
     // CWvsContext::OnSuccessInUsegachaponBox
     public static ServerPacket SuccessInUseGachaponBox(int box_item_id) {
         ServerPacket sp = new ServerPacket(ServerPacketHeader.LP_SuccessInUseGachaponBox);
+
         sp.Encode4(box_item_id);
         return sp;
     }

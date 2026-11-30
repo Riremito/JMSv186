@@ -208,7 +208,7 @@ public class MapleInventoryManipulator {
             if (quantity != 1) {
                 return null;
             }
-            Item equip = ii.getEquipById(itemId);
+            Item equip = ii.getGachaponEquipById(itemId);
             if (!addNewSlot(chr, type, equip, io)) {
                 return null;
             }

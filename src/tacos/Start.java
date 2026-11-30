@@ -30,7 +30,6 @@ import tacos.database.query.DQ_Accounts;
 import tacos.debug.DebugLogger;
 import odin.handling.world.family.MapleFamilyBuff;
 import odin.server.MTSStorage;
-import odin.server.RandomRewards;
 import org.apache.mina.common.ByteBuffer;
 import org.apache.mina.common.SimpleByteBufferAllocator;
 import odin.server.Timer.*;
@@ -129,7 +128,6 @@ public class Start {
         // itc server
         TacosITC.init();
 
-        RandomRewards.getInstance();
         MapleGuildRanking.getInstance().getRank();
         MapleFamilyBuff.getBuffEntry();
         MTSStorage.load();

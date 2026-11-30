@@ -475,18 +475,9 @@ public class ReqCUser {
                 return true;
             }
             case CP_UserUseGachaponBoxRequest: {
-                short slot = cp.Decode2();
+                short item_slot = cp.Decode2();
                 int item_id = cp.Decode4();
-                int reward = ReqCUser_Item.OnUserUseGachaponBoxRequest(chr, slot, item_id);
-                if (reward != 0) {
-                    chr.SendPacket(ResCWvsContext.SuccessInUseGachaponBox(item_id));
-
-                    PB_UserEffect pb = PB_UserEffect.builder()
-                            .item_id(reward)
-                            .item_quantity(1)
-                            .build();
-                    chr.SendPacket(ResCUserLocal.UserEffectLocal(OpsUserEffect.UserEffect_Quest, pb));
-                } else {
+                if (ReqCUser_Item.OnUserUseGachaponBoxRequest(chr, item_slot, item_id) == null) {
                     chr.sendStatChanged(true);
                 }
                 return true;

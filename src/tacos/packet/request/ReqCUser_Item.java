@@ -31,6 +31,7 @@ import tacos.config.Region;
 import odin.constants.GameConstants;
 import tacos.debug.DebugLogger;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -50,12 +51,15 @@ import tacos.packet.response.ResCUser_Pet;
 import tacos.packet.response.ResCWvsContext;
 import tacos.packet.response.builder.PB_InvOp;
 import odin.server.MapleItemInformationProvider;
-import odin.server.RandomRewards;
+import odin.server.Randomizer;
 import odin.server.maps.SavedLocationType;
 import tacos.config.Config;
 import tacos.packet.ops.OpsCashItem;
+import tacos.packet.ops.OpsUserEffect;
 import tacos.packet.response.ResCMiniRoomBaseDlg;
+import tacos.packet.response.builder.PB_UserEffect;
 import tacos.server.TacosEnhancement.EnhancementResult;
+import tacos.wz.WzDataStorage;
 import tacos.wz.WzXML;
 import tacos.wz.opt.FieldOpt;
 
@@ -802,56 +806,81 @@ public class ReqCUser_Item {
         return false;
     }
 
-    // gachapon item.
-    public static int OnUserUseGachaponBoxRequest(TacosCharacter chr, short slot, int item_id) {
-        Item toUse = chr.getInventory(MapleInventoryType.ETC).getItem((byte) slot);
-        if (toUse == null || toUse.getQuantity() <= 0 || toUse.getItemId() != item_id) {
-            return 0;
+    public static class GachaponBoxReward {
+
+        private int item_id;
+        private int item_quantity = 1;
+
+        private GachaponBoxReward(int item_id) {
+            this.item_id = item_id;
         }
 
-        int reward;
-        int keyIDforRemoval = 0;
+        private GachaponBoxReward(int item_id, int item_quantity) {
+            this.item_id = item_id;
+            this.item_quantity = item_quantity;
+        }
+    }
 
-        switch (toUse.getItemId()) {
-            case 4280000: // Gold box
-                reward = RandomRewards.getInstance().getGoldBoxReward();
-                keyIDforRemoval = 5490000;
-                break;
-            case 4280001: // Silver box
-                reward = RandomRewards.getInstance().getSilverBoxReward();
-                keyIDforRemoval = 5490001;
-                break;
-            default: {
-                return 0;
+    private static final HashMap<Integer, ArrayList<GachaponBoxReward>> GACHAPON_BOXES = new HashMap<>();
+
+    private static GachaponBoxReward getGachaponBoxReward(int gachapon_box_id) {
+        ArrayList<GachaponBoxReward> rewards = GACHAPON_BOXES.get(gachapon_box_id);
+        if (rewards == null) {
+            if (gachapon_box_id / 10000 != 428) {
+                return null;
+            }
+            if (!WzDataStorage.ITEM.check(gachapon_box_id)) {
+                return null;
+            }
+            rewards = new ArrayList<>();
+            rewards.add(new GachaponBoxReward(1022067));
+            rewards.add(new GachaponBoxReward(1012135));
+            rewards.add(new GachaponBoxReward(2000004, 10));
+            rewards.add(new GachaponBoxReward(2000005, 10));
+            GACHAPON_BOXES.put(gachapon_box_id, rewards);
+        }
+        GachaponBoxReward reward = rewards.get(Randomizer.nextInt(rewards.size()));
+        if (!WzDataStorage.ITEM.check(reward.item_id)) {
+            return null;
+        }
+        return reward;
+    }
+
+    public static GachaponBoxReward OnUserUseGachaponBoxRequest(TacosCharacter chr, int gachapon_box_slot, int gachapon_box_id) {
+        Item item_box = chr.getInventory(MapleInventoryType.ETC).getItem(gachapon_box_slot);
+        if (item_box == null || item_box.getQuantity() <= 0 || item_box.getItemId() != gachapon_box_id) {
+            return null;
+        }
+        int box_key_item_id = 0;
+        switch (gachapon_box_id) {
+            case 4280000 -> {
+                box_key_item_id = 5490000;
+            }
+            case 4280001 -> {
+                box_key_item_id = 5490001;
+            }
+            default -> {
+                return null;
             }
         }
-
-        // Get the quantity
-        int amount = 1;
-        switch (reward) {
-            case 2000004:
-                amount = 200; // Elixir
-                break;
-            case 2000005:
-                amount = 100; // Power Elixir
-                break;
+        if (!chr.haveItem(box_key_item_id)) {
+            return null;
         }
-
-        if (chr.getInventory(MapleInventoryType.CASH).countById(keyIDforRemoval) <= 0) {
-            return 0;
+        GachaponBoxReward reward = getGachaponBoxReward(gachapon_box_id);
+        if (reward == null) {
+            return null;
         }
-
-        Item item = MapleInventoryManipulator.addbyId_Gachapon(chr, reward, (short) amount);
-
-        if (item == null) {
-            return 0;
+        Item item_reward = MapleInventoryManipulator.addbyId_Gachapon(chr, reward.item_id, reward.item_quantity);
+        if (item_reward == null) {
+            return null;
         }
-
         PB_InvOp.Builder io = PB_InvOp.builder();
-        MapleInventoryManipulator.removeFromSlot(chr, MapleInventoryType.ETC, (byte) slot, (short) 1, false, io);
-        MapleInventoryManipulator.removeById(chr, MapleInventoryType.CASH, keyIDforRemoval, 1, false, io);
+        MapleInventoryManipulator.removeFromSlot(chr, MapleInventoryType.ETC, (byte) gachapon_box_slot, (short) 1, false, io);
+        MapleInventoryManipulator.removeById(chr, MapleInventoryType.CASH, box_key_item_id, 1, false, io);
         chr.sendInventoryOperation(true, io);
-
+        PB_UserEffect pb = PB_UserEffect.builder().item_id(item_reward.getItemId()).item_quantity(item_reward.getQuantity()).build();
+        chr.SendPacket(ResCUserLocal.UserEffectLocal(OpsUserEffect.UserEffect_Quest, pb));
+        chr.SendPacket(ResCWvsContext.SuccessInUseGachaponBox(gachapon_box_id));
         return reward;
     }
 }
