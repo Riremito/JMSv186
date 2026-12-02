@@ -917,11 +917,7 @@ public class ReqCUser {
         short map_chair_id = cp.Decode2();
 
         boolean is_cancel = (map_chair_id == -1);
-
         if (is_cancel) {
-            if (chr.getChair() == 3011000) {
-                chr.stopFishing();
-            }
             chr.getMap().splitSendPacket(chr, ResCUserRemote.UserSetActivePortableChair(chr.getId(), 0), chr.getId());
         }
 
@@ -937,10 +933,6 @@ public class ReqCUser {
         Item toUse = chr.getInventory(MapleInventoryType.SETUP).findById(item_id);
         if (toUse == null) {
             return false;
-        }
-
-        if (item_id == 3011000) {
-            chr.startFishing();
         }
 
         chr.setChair(item_id);

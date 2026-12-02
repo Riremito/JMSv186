@@ -98,7 +98,6 @@ import tacos.packet.ops.OpsBroadcastMsg;
 import tacos.packet.response.builder.PB_BroadcastMsg;
 import tacos.packet.ops.OpsFriend;
 import tacos.packet.response.ResCTownPortalPool;
-import tacos.packet.response.ResCUser;
 import tacos.packet.response.ResCUser_Pet;
 import tacos.packet.response.builder.PB_Friend;
 import tacos.packet.response.builder.PB_InvOp;
@@ -145,7 +144,6 @@ import odin.server.maps.SavedLocationType;
 import tacos.network.MockIOSession;
 import tacos.database.query.DQ_Notes;
 import tacos.minigame.FishingGame;
-import tacos.minigame.FishingGame.FishingReward;
 import tacos.script.npc.NpcShopMan;
 import tacos.packet.response.ResCMiniRoomBaseDlg;
 import tacos.packet.response.builder.PB_UserEffect;
@@ -1361,87 +1359,33 @@ public class TacosCharacter extends TacosPlayer {
 
     // fishing.
     private final TacosTask task_fishing = new TacosTask();
-    private int fishing_rod_id = 0;
-    private int fishing_chair_id = 0;
     private int fishing_hit_interval = 30000;
 
-    public boolean fishingHit() {
-        if (getChair() != 3011000) {
-            return false;
+    private boolean checkChair(int prev_chair, int next_chair) {
+        // start fishing.
+        if (next_chair == FishingGame.FISHING_CHAIR) {
+            DebugMsg("Fishing : start.");
+            this.fishing_hit_interval = FishingGame.getInterval(this);
+            this.task_fishing.reset();
+            return true;
         }
-        int bait_level = 0;
-        // 高級餌を消費
-        if (bait_level < 2 && haveItem(2300001, 1, false, true)) {
-            bait_level = 2;
-            MapleInventoryManipulator.removeById(this, MapleInventoryType.USE, 2300001, 1, false, false);
+        // stop fishing.
+        if (prev_chair == FishingGame.FISHING_CHAIR) {
+            DebugMsg("Fishing : end.");
+            return true;
         }
-        // 餌を消費
-        if (bait_level < 2 && haveItem(2300000, 1, false, true)) {
-            bait_level = 1;
-            MapleInventoryManipulator.removeById(this, MapleInventoryType.USE, 2300000, 1, false, false);
-        }
-        // 釣り終了
-        if (bait_level <= 0) {
-            return false;
-        }
-        FishingReward reward = FishingGame.getReward();
-        if (reward == null) {
-            return false;
-        }
-        int reward_item_id = reward.getItem_id();
-        switch (reward_item_id) {
-            case 0 -> // Meso
-            {
-                int caught_meso = Randomizer.rand(bait_level * 10000, bait_level * 100000);
-                gainMeso(caught_meso, true);
-                SendPacket(ResCWvsContext.Fishing_BoardUpdate((byte) 1, caught_meso));
-            }
-            case 1 -> // EXP
-            {
-                int required_exp = TacosSharedExpTable.getExpNeededForLevel(level);
-                int caught_exp = Randomizer.rand(required_exp / ((3 - bait_level) * 100), required_exp / ((3 - bait_level) * 10));
-                if (caught_exp == 0) {
-                    caught_exp += 1;
-                }
-                gainExp(caught_exp, true, false, true);
-                SendPacket(ResCWvsContext.Fishing_BoardUpdate((byte) 2, caught_exp));
-            }
-            default -> {
-                if (!WzDataStorage.ITEM.check(reward_item_id)) {
-                    DebugMsg("Fishing : invalid reward, " + reward);
-                    return false;
-                }
-                MapleInventoryManipulator.addById(this, reward_item_id, (short) 1);
-                SendPacket(ResCWvsContext.Fishing_BoardUpdate((byte) 0, reward_item_id));
-            }
-
-        }
-
-        this.map.splitSendPacket(this, ResCUser.Fishing_Caught(this));
-        return true;
+        return false;
     }
 
-    public boolean startFishing() {
-        for (Item item : getInventory(MapleInventoryType.CASH).list()) {
-            int item_id = item.getItemId();
-            if (item_id == 0 && item_id == 5340000) {
-                this.fishing_rod_id = item_id;
-            }
-            if (item_id == 5340001) {
-                this.fishing_rod_id = item_id;
-                break;
-            }
+    private boolean isFishing() {
+        if (this.fishing_hit_interval == 0) {
+            return false;
         }
-
-        this.fishing_hit_interval = (fishing_rod_id == 5340001) ? 10000 : 30000;
-        this.fishing_chair_id = getChair();
-        this.task_fishing.reset();
-        return true;
+        return this.chair == FishingGame.FISHING_CHAIR;
     }
 
-    public void stopFishing() {
-        this.fishing_rod_id = 0;
-        this.fishing_chair_id = 0;
+    private boolean checkFishing() {
+        return FishingGame.hit(this);
     }
 
     // aran
@@ -1665,8 +1609,8 @@ public class TacosCharacter extends TacosPlayer {
             }
         }
         // fishing.
-        if (this.task_fishing.check(time_current, this.fishing_hit_interval)) {
-            fishingHit();
+        if (isFishing() && this.task_fishing.check(time_current, this.fishing_hit_interval)) {
+            checkFishing();
         }
         return true;
     }
@@ -2806,6 +2750,7 @@ public class TacosCharacter extends TacosPlayer {
     }
 
     public void setChair(int chair) {
+        checkChair(this.chair, chair);
         this.chair = chair;
     }
 
